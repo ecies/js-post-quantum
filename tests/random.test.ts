@@ -5,6 +5,7 @@ import { type Config, DEFAULT_CONFIG, decrypt, encrypt } from "../src";
 const TEXT = "hello world🌍";
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+const AAD = encoder.encode("entry-name");
 
 describe("test encrypt and decrypt", () => {
   const msg = encoder.encode(TEXT);
@@ -14,6 +15,24 @@ describe("test encrypt and decrypt", () => {
     const encrypted = encrypt(publicKey, msg);
     const decrypted = decrypt(secretKey, encrypted);
     expect(decoder.decode(decrypted)).toBe(TEXT);
+
+    const withAad = encrypt(publicKey, msg, config, AAD);
+    expect(decrypt(secretKey, withAad, config, AAD)).toStrictEqual(msg);
+    expect(() => decrypt(secretKey, withAad, config)).toThrow();
+    expect(() =>
+      decrypt(secretKey, withAad, config, encoder.encode("other-name"))
+    ).toThrow();
+
+    expect(withAad.length).toBe(encrypted.length);
+    expect(() => decrypt(secretKey, encrypted, config, AAD)).toThrow();
+
+    expect(decrypt(secretKey, encrypted, config, new Uint8Array())).toStrictEqual(msg);
+    const withEmptyAad = encrypt(publicKey, msg, config, new Uint8Array());
+    expect(decrypt(secretKey, withEmptyAad, config)).toStrictEqual(msg);
+
+    const text = "entry-name" as unknown as Uint8Array;
+    expect(() => encrypt(publicKey, msg, config, text)).toThrow();
+    expect(() => decrypt(secretKey, withAad, config, text)).toThrow();
   };
 
   it("tests default", async () => {
