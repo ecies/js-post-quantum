@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/github/license/ecies/js-post-quantum.svg)](https://github.com/ecies/js-post-quantum)
 [![NPM Package](https://img.shields.io/npm/v/@ecies/post-quantum.svg)](https://www.npmjs.com/package/@ecies/post-quantum)
 [![NPM Downloads](https://img.shields.io/npm/dm/@ecies/post-quantum)](https://npm-stat.link/@ecies/post-quantum)
-[![Bundle size](https://badgen.net/bundlephobia/minzip/@ecies/post-quantum)](https://bundlephobia.com/package/@ecies/post-quantum@latest)
+[![Bundle size](https://flat-badgen.vercel.app/bundlephobia/minzip/eciesjs)](https://bundlephobia.com/package/@ecies/post-quantum@latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/ecies/js-post-quantum/ci.yml)](https://github.com/ecies/js-post-quantum/actions)
 [![Codecov](https://img.shields.io/codecov/c/github/ecies/js-post-quantum.svg)](https://codecov.io/gh/ecies/js-post-quantum)
 
