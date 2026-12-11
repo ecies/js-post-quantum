@@ -39,25 +39,47 @@ $ pnpm install && pnpm build && cd example/runtime && pnpm install && node main.
 hello world🌍
 ```
 
+### Additional authenticated data (AAD)
+
+If encrypted values are stored by name, the entry name can be used as AAD.
+The payload doesn't include the name, so pass it again when decrypting the value.
+
+```typescript
+import { DEFAULT_CONFIG, decrypt, encrypt } from "@ecies/post-quantum";
+
+const encoder = new TextEncoder();
+const { secretKey, publicKey } = DEFAULT_CONFIG.asymmetricModule.keygen();
+const name = encoder.encode("DATABASE_PASSWORD");
+
+const encrypted = encrypt(publicKey, encoder.encode("msg"), DEFAULT_CONFIG, name);
+decrypt(secretKey, encrypted, DEFAULT_CONFIG, name); // the bytes of "msg"
+decrypt(secretKey, encrypted, DEFAULT_CONFIG, encoder.encode("API_TOKEN")); // throws
+```
+
+A missing or different AAD fails the same way as a tampered payload.
+No AAD and an empty one are equivalent.
+
 ## API
 
-### `encrypt(receiverPK: Uint8Array, data: Uint8Array, config?: Config): Uint8Array`
+### `encrypt(receiverPK: Uint8Array, data: Uint8Array, config?: Config, aad?: Uint8Array): Uint8Array`
 
 Parameters:
 
 - `receiverPK` - Raw public key of the receiver
 - `data` - Data to encrypt
 - `config` - Configuration options, default to `DEFAULT_CONFIG`
+- `aad` - Optional [additional authenticated data](#additional-authenticated-data-aad), not included in the payload
 
 Returns: `Uint8Array`
 
-### `decrypt(receiverSK: Uint8Array, data: Uint8Array, config?: Config): Uint8Array`
+### `decrypt(receiverSK: Uint8Array, data: Uint8Array, config?: Config, aad?: Uint8Array): Uint8Array`
 
 Parameters:
 
 - `receiverSK` - Raw private key of the receiver
 - `data` - Data to decrypt
 - `config` - Configuration options, default to `DEFAULT_CONFIG`
+- `aad` - The [additional authenticated data](#additional-authenticated-data-aad) given to `encrypt`, if any
 
 Returns: `Uint8Array`
 

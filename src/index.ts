@@ -10,12 +10,15 @@ import { symDecrypt, symEncrypt } from "./utils/index.js";
  * @param receiverPK - Raw public key of the receiver
  * @param data - Data to encrypt
  * @param config - Configuration options, default to `DEFAULT_CONFIG`
+ * @param aad - Optional additional authenticated data (AAD). It's authenticated but not encrypted, and the
+ * payload doesn't include it: pass the same bytes to `decrypt`.
  * @returns Encrypted payload, format: `encrypted public key || encrypted`
  */
 export function encrypt(
   receiverPK: Uint8Array,
   data: Uint8Array,
-  config: Config = DEFAULT_CONFIG
+  config: Config = DEFAULT_CONFIG,
+  aad?: Uint8Array
 ): Uint8Array {
   const module = config.asymmetricModule;
   const { cipherText: pke, sharedSecret: sharedKey } = module.encapsulate(receiverPK);
@@ -23,7 +26,8 @@ export function encrypt(
     config.symmetricAlgorithm,
     config.symmetricNonceLength,
     sharedKey,
-    data
+    data,
+    aad
   );
   return concatBytes(pke, encrypted);
 }
@@ -35,12 +39,15 @@ export function encrypt(
  * @param receiverSK - Raw private key of the receiver
  * @param data - Data to decrypt
  * @param config - Configuration options, default to `DEFAULT_CONFIG`
+ * @param aad - The additional authenticated data (AAD) given to `encrypt`, if any. A missing or different AAD
+ * fails the same way as a tampered payload. No AAD and an empty one are the same.
  * @returns Decrypted plain text
  */
 export function decrypt(
   receiverSK: Uint8Array,
   data: Uint8Array,
-  config: Config = DEFAULT_CONFIG
+  config: Config = DEFAULT_CONFIG,
+  aad?: Uint8Array
 ): Uint8Array {
   const module = config.asymmetricModule;
   const pkeSize = config.pkeSize;
@@ -53,7 +60,8 @@ export function decrypt(
     config.symmetricAlgorithm,
     config.symmetricNonceLength,
     sharedKey,
-    encrypted
+    encrypted,
+    aad
   );
 }
 

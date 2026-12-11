@@ -16,4 +16,5 @@ const handleFile = (srcPath, dstPath, ...pipelines) => {
 const pipelines = [(data) => data.replaceAll("../src", "@ecies/post-quantum")];
 
 handleFile("./tests/random.test.ts", "./tests-browser/random.test.ts", ...pipelines);
+handleFile("./tests/known.test.ts", "./tests-browser/known.test.ts", ...pipelines);
 handleFile("./tests/config.test.ts", "./tests-browser/config.test.ts", ...pipelines);

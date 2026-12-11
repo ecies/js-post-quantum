@@ -3,6 +3,7 @@
 ## 0.0.3
 
 - Bump dependencies
+- Add optional additional authenticated data (AAD) support to `encrypt` and `decrypt`
 
 ## 0.0.2
 
