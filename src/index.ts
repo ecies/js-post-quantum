@@ -22,14 +22,18 @@ export function encrypt(
 ): Uint8Array {
   const module = config.asymmetricModule;
   const { cipherText: pke, sharedSecret: sharedKey } = module.encapsulate(receiverPK);
-  const encrypted = symEncrypt(
-    config.symmetricAlgorithm,
-    config.symmetricNonceLength,
-    sharedKey,
-    data,
-    aad
-  );
-  return concatBytes(pke, encrypted);
+  try {
+    const encrypted = symEncrypt(
+      config.symmetricAlgorithm,
+      config.symmetricNonceLength,
+      sharedKey,
+      data,
+      aad
+    );
+    return concatBytes(pke, encrypted);
+  } finally {
+    sharedKey.fill(0); // best effort: the shared secret opens the payload
+  }
 }
 
 /**
@@ -56,13 +60,17 @@ export function decrypt(
   const encrypted = data.subarray(pkeSize);
   // NOTE: can be MITM attacked. The error will be covered by AEAD ciphers underneath.
   const sharedKey = module.decapsulate(pke, receiverSK);
-  return symDecrypt(
-    config.symmetricAlgorithm,
-    config.symmetricNonceLength,
-    sharedKey,
-    encrypted,
-    aad
-  );
+  try {
+    return symDecrypt(
+      config.symmetricAlgorithm,
+      config.symmetricNonceLength,
+      sharedKey,
+      encrypted,
+      aad
+    );
+  } finally {
+    sharedKey.fill(0); // best effort
+  }
 }
 
 export { Config, DEFAULT_CONFIG } from "./config.js";
