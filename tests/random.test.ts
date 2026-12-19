@@ -55,15 +55,21 @@ describe("test encrypt and decrypt", () => {
     run(config);
   });
 
-  it("tests error", async () => {
-    const { secretKey: sk1 } = DEFAULT_CONFIG.asymmetricModule.keygen();
-    const { publicKey: pk2 } = DEFAULT_CONFIG.asymmetricModule.keygen();
-    const encrypted = encrypt(pk2, msg);
+  it.each<Config["symmetricAlgorithm"]>(["aes-256-gcm", "xchacha20"])(
+    "tests error with %s",
+    (symmetricAlgorithm) => {
+      const config = new Config();
+      config.symmetricAlgorithm = symmetricAlgorithm;
+      const { secretKey: sk1 } = config.asymmetricModule.keygen();
+      const { publicKey: pk2 } = config.asymmetricModule.keygen();
+      const encrypted = encrypt(pk2, msg, config);
 
-    const nodeCryptoError =
-      "Unsupported state or unable to authenticate data|bad decrypt";
-    const nobleCipherError = "invalid tag";
-    const errorRegex = new RegExp(nodeCryptoError + "|" + nobleCipherError);
-    expect(() => decrypt(sk1, encrypted)).toThrow(errorRegex);
-  });
+      const nodeCryptoError =
+        "Unsupported state or unable to authenticate data|bad decrypt";
+      // in browsers: noble's gcm, then its chacha20-poly1305
+      const nobleCipherError = "aes/gcm: invalid ghash tag|invalid tag";
+      const errorRegex = new RegExp(nodeCryptoError + "|" + nobleCipherError);
+      expect(() => decrypt(sk1, encrypted, config)).toThrow(errorRegex);
+    }
+  );
 });
